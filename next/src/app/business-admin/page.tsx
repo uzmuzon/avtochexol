@@ -8,7 +8,7 @@ import {
 } from "@/lib/business-admin-auth";
 import BusinessModules from "./modules";
 
-export const metadata = { title: "Biznes boshqaruvi — AvtoChexol.uz" };
+export const metadata = { robots: { index: false, follow: false }, title: "Biznes boshqaruvi — AvtoChexol.uz" };
 export const instant = false;
 
 export default async function BusinessAdminPage() {

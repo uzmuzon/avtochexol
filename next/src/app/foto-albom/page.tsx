@@ -1,20 +1,39 @@
-import type { Metadata } from "next";
+import { publicMetadata } from "@/lib/public-seo";
+import { cache } from "react";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import AlbumClient from "./album-client";
-import { entries, getChexolProjects, getCollection, Vehicle } from "@/lib/strapi";
+import { entries, getChexolProjects, getCollection, mediaUrl, Vehicle } from "@/lib/strapi";
 
-export const metadata: Metadata = {
-  title: "Chexol ishlari fotoalbomi — Avtochexol.uz",
-  description: "Avtomobil modelini tanlab, ustaxonamizda tikilgan chexollar rasmlarini ko‘ring.",
-};
+const loadAlbum = cache(getChexolProjects);
+
+type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
+function pageNumber(value: string | string[] | undefined) {
+  const page = typeof value === "string" && /^[1-9]\d{0,2}$/.test(value) ? Number(value) : 1;
+  return page;
+}
+
+export async function generateMetadata({ searchParams }: PageProps) {
+  const page = pageNumber((await searchParams).page);
+  const photos = await loadAlbum(page);
+  if (page > 1 && !photos.length) notFound();
+  return publicMetadata(
+    page > 1 ? `/foto-albom?page=${page}` : "/foto-albom",
+    `Chexol ishlari fotoalbomi${page > 1 ? ` — ${page}-sahifa` : ""}`,
+    "Avtochexol.uz ustaxonasida bajarilgan haqiqiy avtomobil chexoli va salon ishlari fotosuratlarini ko‘ring.",
+    photos.map((project) => mediaUrl(project.afterImage)).find(Boolean),
+  );
+}
 
 export const instant = false;
 
-export default async function PhotoAlbumPage() {
+export default async function PhotoAlbumPage({ searchParams }: PageProps) {
+  const page = pageNumber((await searchParams).page);
   const [projects, rawVehicles] = await Promise.all([
-    getChexolProjects(1),
+    loadAlbum(page),
     getCollection("vehicles?populate[vehicleType]=true&pagination[pageSize]=100"),
   ]);
+  if (page > 1 && !projects.length) notFound();
   const vehicleOptionsBySlug = new Map<string, { name: string; slug: string }>();
   for (const vehicle of entries<Vehicle>(rawVehicles)) {
     if (vehicle.name && vehicle.slug && !vehicleOptionsBySlug.has(vehicle.slug)) {
@@ -37,7 +56,7 @@ export default async function PhotoAlbumPage() {
         <span className="eyebrow">USTAXONAMIZDAN NAMUNALAR</span>
         <h1>Chexol ishlari fotoalbomi</h1>
         <p className="album-intro">Avtomobilingizni tanlang va tayyor salon ishlarimiz rasmlarini ko‘ring.</p>
-        <AlbumClient initialProjects={projects} vehicleOptions={vehicleOptions} />
+        <AlbumClient key={page} initialProjects={projects} vehicleOptions={vehicleOptions} initialPage={page} />
       </section>
     </main>
   );
