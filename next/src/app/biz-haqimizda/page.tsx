@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
+import { publicMetadata } from "@/lib/public-seo";
 import Image from "next/image";
 import Link from "next/link";
 import { entries, getCollection, mediaUrl, TeamMember } from "@/lib/strapi";
 
-export const metadata: Metadata = {
-  title: "Biz haqimizda — Avtochexol.uz",
-  description: "Avtochexol.uz ustaxonasi jamoasi, tajribasi va bog‘lanish ma’lumotlari.",
-};
+export const metadata = publicMetadata("/biz-haqimizda", "Ustaxona va jamoamiz — Angor", "Avtochexol.uz ustaxonasi, jamoamiz va Angorda avtomobil saloni xizmatlari bo‘yicha bog‘lanish ma’lumotlari.");
 
 export const instant = false;
 
@@ -45,6 +42,7 @@ export default async function AboutPage() {
                       width={720}
                       height={720}
                       unoptimized
+                      loading="lazy"
                     />
                   ) : (
                     <div className="team-photo-placeholder" aria-hidden="true">{member.name.slice(0, 1)}</div>

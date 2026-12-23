@@ -10,6 +10,7 @@ import {
   formatPrice,
   MarketItem,
   mediaUrl,
+  mediaPreviewUrl,
   Price,
   Project,
   SiteData,
@@ -17,78 +18,7 @@ import {
 
 type Props = SiteData & { currentYear: number };
 type CartLine = { item: MarketItem; quantity: number };
-type DisplayProject = Project & { demoIndex?: number; isDemo?: boolean };
-type DisplayArticle = Article & { demoIndex?: number; isDemo?: boolean };
-type DisplayVideo = SiteData["videos"][number] & { demoIndex?: number; isDemo?: boolean };
-type DisplayMarketItem = MarketItem & { demoIndex?: number; isDemo?: boolean };
-
-const DEMO_VIDEO = "/avtochexol-demo.mp4";
-const DEMO_IDEAS = [
-  ["◉", "Jim salon", "Shumoizolyatsiya yo‘l shovqinini kamaytiradi — uzoq safarda ham o‘zingizni qulay his qilasiz."],
-  ["▤", "O‘zingizga xos chexol", "Rang, tikuv va materialni tanlang. Salon ko‘rinishini didingizga moslaymiz."],
-  ["◇", "Salon doim toza", "Suv o‘tkazmaydigan polik salonni yomg‘ir va kundalik changdan asraydi."],
-  ["⌂", "Ustaxonada mahorat", "Har bir detal ehtiyotkorlik bilan tikiladi va avtomobilingizga mos o‘rnatiladi."],
-  ["✳", "Mayda detallar", "Rul qoplamasi, eshik obshivkasi va salonning boshqa qismlarini ham yangilaymiz."],
-] as const;
-
-const DEMO_ARTICLES: DisplayArticle[] = [
-  { id: 201, title: "Avtomobil salonini qanday asrash mumkin?", excerpt: "Chexol, polik va muntazam parvarish salon ko‘rinishini uzoq saqlaydi.", slug: "demo-salon-parvarishi", isDemo: true, demoIndex: 2 },
-  { id: 202, title: "Shumoizolyatsiya safarda qanday yordam beradi?", excerpt: "Salon ichidagi shovqin va yo‘l ovozini kamaytirish haqida qisqacha.", slug: "demo-shumoizolyatsiya", isDemo: true, demoIndex: 0 },
-  { id: 203, title: "Avtomobil uchun to‘g‘ri chexol tanlash", excerpt: "Material va tikuv turini avtomobilingiz hamda foydalanish uslubiga moslang.", slug: "demo-chexol-tanlash", isDemo: true, demoIndex: 1 },
-];
-
-const DEMO_MARKET_ITEMS: DisplayMarketItem[] = [
-  { id: 301, title: "Tayyor salon poliki", kind: "product", description: "Avtomobil modeli bo‘yicha moslab beriladi.", price: "Kelishiladi", isDemo: true, demoIndex: 4 },
-  { id: 302, title: "Chexol tikish xizmati", kind: "service", description: "Rang va materialni o‘zingiz tanlang.", price: "Kelishiladi", isDemo: true, demoIndex: 1 },
-  { id: 303, title: "Salon yangilash paketi", kind: "package", description: "Shumoizolyatsiya va salon xizmatlari.", price: "Kelishiladi", isDemo: true, demoIndex: 0 },
-  { id: 304, title: "Potolok matosini almashtirish", kind: "service", description: "Salon shiftiga yangi ko‘rinish.", price: "Kelishiladi", isDemo: true, demoIndex: 3 },
-];
-const DEMO_PROJECTS: DisplayProject[] = [
-  { id: 401, title: "Shumoizolyatsiya", vehicle: { name: "Spark" }, isDemo: true, demoIndex: 0 },
-  { id: 402, title: "Chexol", vehicle: { name: "Spark" }, isDemo: true, demoIndex: 1 },
-  { id: 403, title: "Potolok", vehicle: { name: "Spark" }, isDemo: true, demoIndex: 2 },
-  { id: 404, title: "Shumoizolyatsiya", vehicle: { name: "Damas" }, isDemo: true, demoIndex: 3 },
-  { id: 405, title: "Chexol", vehicle: { name: "Damas" }, isDemo: true, demoIndex: 4 },
-  { id: 406, title: "Potolok", vehicle: { name: "Damas" }, isDemo: true, demoIndex: 5 },
-  { id: 407, title: "Shumoizolyatsiya", vehicle: { name: "Matiz" }, isDemo: true, demoIndex: 1 },
-  { id: 408, title: "Chexol", vehicle: { name: "Matiz" }, isDemo: true, demoIndex: 4 },
-];
 const PROJECT_VEHICLES = ["Spark", "Damas", "Matiz", "Cobalt", "Gentra", "Labo", "Onix", "Tracker", "Tiko", "Nexia"];
-const DEMO_COMPARISONS: DisplayProject[] = [
-  { id: 411, title: "salon", vehicle: { name: "Gentra" }, isDemo: true, demoIndex: 0 },
-  { id: 412, title: "chexol", vehicle: { name: "Cobalt" }, isDemo: true, demoIndex: 1 },
-  { id: 413, title: "potolok", vehicle: { name: "Nexia" }, isDemo: true, demoIndex: 2 },
-  { id: 414, title: "polik", vehicle: { name: "Matiz" }, isDemo: true, demoIndex: 4 },
-  { id: 415, title: "chexol", vehicle: { name: "Spark" }, isDemo: true, demoIndex: 5 },
-  { id: 416, title: "to‘liq salon", vehicle: { name: "Onix" }, isDemo: true, demoIndex: 3 },
-];
-const DEMO_VIDEOS: DisplayVideo[] = [
-  { id: 501, title: "Chexol tikish jarayoni", description: "Ish jarayonidan lavhalar", videoUrl: DEMO_VIDEO, isDemo: true, demoIndex: 1 },
-  { id: 502, title: "Salon shumoizolyatsiyasi", description: "Ustaxonadagi ish bosqichlari", videoUrl: DEMO_VIDEO, isDemo: true, demoIndex: 0 },
-  { id: 503, title: "Tayyor salon", description: "Yakuniy natijaga nazar", videoUrl: DEMO_VIDEO, isDemo: true, demoIndex: 5 },
-  { id: 504, title: "Oldin va keyin", description: "Salon yangilanishi", videoUrl: DEMO_VIDEO, isDemo: true, demoIndex: 2 },
-];
-
-function demoImage(index: number, before = false) {
-  const palettes = [
-    ["#34363a", "#f0f0f3", "#25272b"],
-    ["#77777a", "#f4f4f6", "#414247"],
-    ["#a6a6aa", "#f6f6f8", "#626369"],
-    ["#45464a", "#efeff2", "#2e3034"],
-    ["#c4c4c8", "#f7f7f9", "#85868c"],
-    ["#68696e", "#f3f3f5", "#3b3d42"],
-  ];
-  const [shadow, light, leather] = palettes[index % palettes.length];
-  const background = before ? "#c9c5bf" : light;
-  const seat = before ? "#96938e" : leather;
-  const cushion = before ? "#a19e99" : shadow;
-  const seam = before ? "#665f58" : "#e2e2e5";
-  const damage = before
-    ? '<path d="m348 244 34 29-20 23 37 28-28 33" fill="none" stroke="#38342f" stroke-width="8" stroke-linecap="round"/><ellipse cx="293" cy="436" rx="42" ry="15" fill="#26231f" opacity=".3"/>'
-    : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="${background}"/><stop offset=".62" stop-color="#f8f8fa"/><stop offset="1" stop-color="#a9abb0"/></linearGradient><linearGradient id="fade" x2="0" y2="1"><stop offset=".58" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#30333a" stop-opacity=".75"/></linearGradient><pattern id="stitch" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M0 0L44 44M44 0L0 44" stroke="${seam}" stroke-width="2" stroke-dasharray="7 7" opacity=".75"/></pattern></defs><rect width="800" height="600" fill="url(#bg)"/><ellipse cx="400" cy="565" rx="260" ry="21" fill="#24262b" opacity=".24"/><path d="M257 124q0-42 42-42h202q42 0 42 42v307q0 52-52 52H309q-52 0-52-52z" fill="${seat}"/><path d="M310 58q0-32 32-32h116q32 0 32 32v26H310z" fill="${seat}"/><path d="M210 418q0-46 46-46h330q46 0 46 46v42q0 46-46 46H256q-46 0-46-46z" fill="${cushion}"/><path d="M257 124q0-42 42-42h202q42 0 42 42v307q0 52-52 52H309q-52 0-52-52zM310 58q0-32 32-32h116q32 0 32 32v26H310zM210 418q0-46 46-46h330q46 0 46 46v42q0 46-46 46H256q-46 0-46-46z" fill="url(#stitch)"/>${damage}<rect width="800" height="600" fill="url(#fade)"/></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
 
 function videoEmbedUrl(value: string) {
   try {
@@ -207,21 +137,21 @@ function PriceLabel({ price }: { price: Price }) {
   return <>{price.priceType === "from" ? "dan " : ""}{amount}</>;
 }
 
-function BeforeAfter({ project }: { project: DisplayProject }) {
+function BeforeAfter({ project }: { project: Project }) {
   const [split, setSplit] = useState(50);
-  const before = project.isDemo ? demoImage(project.demoIndex ?? 0, true) : mediaUrl(project.beforeImage);
-  const after = project.isDemo ? demoImage(project.demoIndex ?? 0) : mediaUrl(project.afterImage);
+  const before = mediaUrl(project.beforeImage);
+  const after = mediaUrl(project.afterImage);
   if (!after) return <div className="media-placeholder"><span>Keyin rasmi yuklanmagan</span></div>;
 
   return (
     <div className="before-after">
       {before ? (
-        <Image className="before-image" src={before} alt={`${project.title} — oldin`} width={1200} height={900} unoptimized />
+        <Image className="before-image" src={before} alt={`${project.title} — oldin`} width={1200} height={900} unoptimized loading="lazy" />
       ) : (
         <div className="before-empty">Oldin rasmi yuklanmagan</div>
       )}
       <div className="after-image" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>
-        <Image src={after} alt={`${project.title} — keyin`} width={1200} height={900} unoptimized />
+        <Image src={after} alt={`${project.title} — keyin`} width={1200} height={900} unoptimized loading="lazy" />
       </div>
       <span className="ba-tag ba-before">Oldin</span>
       <span className="ba-tag ba-after">Keyin</span>
@@ -242,17 +172,12 @@ function MarketCard({
   item,
   onAdd,
   onOpen,
-  demo = false,
 }: {
   item: MarketItem;
   onAdd: (item: MarketItem) => void;
   onOpen: (item: MarketItem) => void;
-  demo?: boolean;
 }) {
-  const displayItem = item as DisplayMarketItem;
-  const image = demo
-    ? demoImage(displayItem.demoIndex ?? 0)
-    : mediaUrl(item.cover);
+  const image = mediaUrl(item.cover) ?? mediaUrl(item.images?.[0]);
   return (
     <article className="market-card">
       <button
@@ -261,48 +186,40 @@ function MarketCard({
         onClick={() => onOpen(item)}
         aria-label={`${item.title} rasmlarini ko‘rish`}
       >
-        {image ? <Image src={image} alt={item.title} width={1200} height={900} unoptimized /> : <span>AVTOCHEXOL</span>}
+        {image ? <Image src={image} alt={item.title} width={1200} height={900} unoptimized loading="lazy" /> : <span>AVTOCHEXOL</span>}
         <span className="kind-tag">
           {item.kind === "package" ? "Paket" : item.kind === "service" ? "Xizmat" : "Mahsulot"}
         </span>
-        {demo && <span className="demo-label">NAMUNA</span>}
       </button>
       <div className="market-copy">
         <h3>{item.title}</h3>
         {item.description && <p>{item.description}</p>}
         <div className="market-buy">
           <strong>{formatPrice(item.price)}</strong>
-          {demo ? (
-            <a className="button button-small" href="tel:+998958049669">Bog‘lanish</a>
-          ) : (
-            <button type="button" className="button button-small" disabled={item.isAvailable === false} onClick={() => onAdd(item)}>
-              {item.isAvailable === false ? "Mavjud emas" : "Savatga"}
-            </button>
-          )}
+          <button type="button" className="button button-small" disabled={item.isAvailable === false} onClick={() => onAdd(item)}>
+            {item.isAvailable === false ? "Mavjud emas" : "Savatga"}
+          </button>
         </div>
       </div>
     </article>
   );
 }
 
-function ArticleCard({ article, demo = false }: { article: Article; demo?: boolean }) {
-  const displayArticle = article as DisplayArticle;
-  const cover = demo ? demoImage(displayArticle.demoIndex ?? 0) : mediaUrl(article.cover);
+function ArticleCard({ article }: { article: Article }) {
+  const cover = mediaUrl(article.cover);
   const content = (
     <>
       <div className="article-image">
-        {cover ? <Image src={cover} alt={article.title} width={1200} height={675} unoptimized /> : <span>AVTOCHEXOL.UZ</span>}
-        {demo && <span className="demo-label">NAMUNA</span>}
+        {cover ? <Image src={cover} alt={article.title} width={1200} height={675} unoptimized loading="lazy" /> : <span>AVTOCHEXOL.UZ</span>}
       </div>
       <div className="article-copy">
-        <span className="eyebrow">{demo ? "DEMO MAQOLA" : "FOYDALI MAQOLA"}</span>
+        <span className="eyebrow">FOYDALI MAQOLA</span>
         <h3>{article.title}</h3>
         {article.excerpt && <p>{article.excerpt}</p>}
-        <span className="read-more">{demo ? "Maqola tez orada" : <>Batafsil o‘qish <span aria-hidden="true">→</span></>}</span>
+        <span className="read-more">Batafsil o‘qish <span aria-hidden="true">→</span></span>
       </div>
     </>
   );
-  if (demo) return <article className="article-card article-demo">{content}</article>;
   return (
     <Link
       className="article-card"
@@ -345,7 +262,6 @@ export default function HomeClient({
   const [videoOrientations, setVideoOrientations] = useState<Record<string, "short" | "long">>({});
   const [cartHydrated, setCartHydrated] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeIdea, setActiveIdea] = useState(0);
   const [socialsOpen, setSocialsOpen] = useState(false);
   const [activeStory, setActiveStory] = useState<string | null>(null);
   const [dailyVisitors, setDailyVisitors] = useState(0);
@@ -399,14 +315,7 @@ export default function HomeClient({
 
   const selectedVehicle = vehicles.find((vehicle) => documentId(vehicle) === vehicleId) ?? vehicles[0];
   const vehiclePrices = useMemo(() => selectedVehicle?.prices ?? [], [selectedVehicle]);
-  const displayProjects = useMemo<DisplayProject[]>(() => [
-    ...allProjects,
-    ...DEMO_PROJECTS.slice(0, Math.max(0, 8 - allProjects.length)),
-  ], [allProjects]);
-
-  useEffect(() => {
-    setVisibleProjectCount(8);
-  }, [projectFilter]);
+  const displayProjects = allProjects;
 
   async function showMoreProjects() {
     if (isLoadingProjects) return;
@@ -446,43 +355,18 @@ export default function HomeClient({
       setIsLoadingProjects(false);
     }
   }
-  const displayArticles = articles.length
-    ? articles
-    : DEMO_ARTICLES;
-  const displayVideos = videos.length
-    ? videos
-    : DEMO_VIDEOS;
-  const displayMarketItems = marketItems.length
-    ? marketItems
-    : DEMO_MARKET_ITEMS;
-  const firstProject = allProjects[0];
+  const displayArticles = articles;
+  const displayVideos = videos;
+  const displayMarketItems = marketItems;
+  const firstProject = allProjects.find((project) => mediaUrl(project.afterImage));
   const firstArticle = displayArticles[0];
   const firstVideo = displayVideos[0];
   const firstMarketItem = displayMarketItems[0];
-  const projectStoryImage = firstProject
-    ? mediaUrl(firstProject.afterImage) ?? demoImage(0)
-    : demoImage(0);
-  const marketStoryImage = firstMarketItem
-    ? ((firstMarketItem as DisplayMarketItem).isDemo
-      ? demoImage((firstMarketItem as DisplayMarketItem).demoIndex ?? 0)
-      : mediaUrl(firstMarketItem.cover) ??
-        mediaUrl(firstMarketItem.images?.[0]) ??
-        demoImage(0))
-    : demoImage(0);
-  const articleStoryImage = firstArticle
-    ? ((firstArticle as DisplayArticle).isDemo
-      ? demoImage((firstArticle as DisplayArticle).demoIndex ?? 0)
-      : mediaUrl(firstArticle.cover) ?? demoImage(0))
-    : demoImage(0);
-  const videoStoryImage = firstVideo
-    ? ((firstVideo as DisplayVideo).isDemo
-      ? demoImage((firstVideo as DisplayVideo).demoIndex ?? 0)
-      : mediaUrl(firstVideo.thumbnail) ??
-        (safeVideoUrl(mediaUrl(firstVideo.video) ?? firstVideo.videoUrl)
-          ? youtubeThumbnail(safeVideoUrl(mediaUrl(firstVideo.video) ?? firstVideo.videoUrl) ?? "")
-          : undefined) ??
-        demoImage(0))
-    : demoImage(0);
+  const projectStoryImage = mediaPreviewUrl(firstProject?.afterImage, ["large", "medium"]);
+  const marketStoryImage = mediaUrl(firstMarketItem?.cover) ?? mediaUrl(firstMarketItem?.images?.[0]);
+  const articleStoryImage = mediaUrl(firstArticle?.cover);
+  const firstVideoSrc = firstVideo && safeVideoUrl(mediaUrl(firstVideo.video) ?? firstVideo.videoUrl);
+  const videoStoryImage = mediaUrl(firstVideo?.thumbnail) ?? (firstVideoSrc ? youtubeThumbnail(firstVideoSrc) : undefined);
   const firstArticleUrl = firstArticle
     ? `/maqola/${encodeURIComponent(firstArticle.slug ?? documentId(firstArticle))}`
     : "/#maqola";
@@ -525,12 +409,9 @@ export default function HomeClient({
       // Storage may be unavailable in private or restricted browser modes.
     }
   }, [cart, customerName, phone, cartHydrated]);
-  const filteredProjects = useMemo(
-    () => projectFilter === "Hammasi"
-      ? displayProjects
-      : displayProjects.filter((project) => project.vehicle?.name === projectFilter),
-    [projectFilter, displayProjects],
-  );
+  const filteredProjects = projectFilter === "Hammasi"
+    ? displayProjects
+    : displayProjects.filter((project) => project.vehicle?.name === projectFilter);
   const visibleProjects = filteredProjects.slice(0, visibleProjectCount);
   const galleryProject = filteredProjects.find(
     (project) => documentId(project) === galleryProjectId,
@@ -542,27 +423,15 @@ export default function HomeClient({
     (project) =>
       (Boolean(mediaUrl(project.beforeImage)) && Boolean(mediaUrl(project.afterImage))),
   );
-  const comparisonProjects = uploadedComparisonProjects.length
-    ? uploadedComparisonProjects
-    : DEMO_COMPARISONS;
+  const comparisonProjects = uploadedComparisonProjects;
   const firstComparison = comparisonProjects[0];
-  const firstComparisonDisplay = firstComparison as DisplayProject;
-  const comparisonStoryImage = firstComparison
-    ? (firstComparisonDisplay.isDemo
-      ? demoImage(firstComparisonDisplay.demoIndex ?? 0)
-      : mediaUrl(firstComparisonDisplay.afterImage) ?? demoImage(0))
-    : demoImage(0);
+  const comparisonStoryImage = mediaPreviewUrl(firstComparison?.afterImage, ["small", "thumbnail"]);
   const comparisonModalProject = comparisonProjects.find(
     (project) => documentId(project) === comparisonModalId,
   );
   const videoModal = displayVideos.find((video) => documentId(video) === videoModalId);
-  const videoModalDemo = videoModal && (videoModal as DisplayVideo).isDemo === true;
-  const videoModalSrc = videoModal
-    ? videoModalDemo
-      ? DEMO_VIDEO
-      : safeVideoUrl(mediaUrl(videoModal.video) ?? videoModal.videoUrl)
-    : undefined;
-  const videoModalEmbed = videoModalSrc && videoModal && !videoModalDemo && !mediaUrl(videoModal.video)
+  const videoModalSrc = videoModal ? safeVideoUrl(mediaUrl(videoModal.video) ?? videoModal.videoUrl) : undefined;
+  const videoModalEmbed = videoModalSrc && videoModal && !mediaUrl(videoModal.video)
     ? videoEmbedUrl(videoModalSrc)
     : undefined;
   const videoModalShort = Boolean(
@@ -574,14 +443,12 @@ export default function HomeClient({
     (item) => documentId(item) === marketModalId,
   );
   const marketModalImages = marketModal
-    ? ((marketModal as DisplayMarketItem).isDemo
-      ? [demoImage((marketModal as DisplayMarketItem).demoIndex ?? 0)]
-      : [
+    ? [
         ...((marketModal.images ?? [])
           .map((image) => mediaUrl(image))
           .filter((url): url is string => Boolean(url))),
         ...(mediaUrl(marketModal.cover) ? [mediaUrl(marketModal.cover) as string] : []),
-      ].filter((url, index, urls) => urls.indexOf(url) === index))
+      ].filter((url, index, urls) => urls.indexOf(url) === index)
     : [];
   const projectTypes = [
     "Hammasi",
@@ -604,8 +471,8 @@ export default function HomeClient({
   const vehicleImage = mediaUrl(selectedVehicle?.image);
   useEffect(() => {
     if (!galleryProjectId && !comparisonModalId && !videoModalId && !marketModalId && !cartOpen && !activeStory) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const hadLock = document.body.classList.contains("media-scroll-lock");
+    document.body.classList.add("media-scroll-lock");
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setGalleryProjectId(null);
@@ -615,18 +482,21 @@ export default function HomeClient({
         setCartOpen(false);
         setActiveStory(null);
       }
-      if (galleryProjectId && filteredProjects.length > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-        const offset = event.key === "ArrowRight" ? 1 : -1;
-        const nextIndex = (galleryIndex + offset + filteredProjects.length) % filteredProjects.length;
-        setGalleryProjectId(documentId(filteredProjects[nextIndex]));
+      if (galleryProjectId && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        const galleryItems = projectFilter === "Hammasi" ? allProjects : allProjects.filter((project) => project.vehicle?.name === projectFilter);
+        if (galleryItems.length > 1) {
+          const offset = event.key === "ArrowRight" ? 1 : -1;
+          const nextIndex = (galleryIndex + offset + galleryItems.length) % galleryItems.length;
+          setGalleryProjectId(documentId(galleryItems[nextIndex]));
+        }
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      if (!hadLock) document.body.classList.remove("media-scroll-lock");
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [galleryProjectId, galleryIndex, filteredProjects, comparisonModalId, videoModalId, marketModalId, cartOpen, activeStory]);
+  }, [galleryProjectId, galleryIndex, allProjects, projectFilter, comparisonModalId, videoModalId, marketModalId, cartOpen, activeStory]);
 
   useEffect(() => {
     if (!socialsOpen) return;
@@ -719,7 +589,7 @@ export default function HomeClient({
     }
   }
 
-  const storyDetails: Record<string, { label: string; title: string; text: string; image: string; href: string; external?: boolean }> = {
+  const storyDetails: Record<string, { label: string; title: string; text: string; image: string | undefined; href: string; external?: boolean }> = {
     project: {
       label: "Eng oxirgi bajarilgan ish",
       title: firstProject ? `${firstProject.vehicle?.name ?? "Avtomobil"} — ${firstProject.title}` : "Bajarilgan ishlar",
@@ -796,80 +666,44 @@ export default function HomeClient({
       <main id="top">
         {unavailable.length > 0 && (
           <div className="api-notice" role="status">
-            Ayrim bo‘limlar hozir ko‘rinmayapti. Strapi API va Public `find` ruxsatlarini tekshiring.
+            Ayrim bo‘limlarni hozircha yuklab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.
           </div>
         )}
 
-        <nav className="story-strip" aria-label="Asosiy bo‘limlar">
-          <button type="button" className="story-link story-project" onClick={() => setActiveStory("project")} aria-label="Eng oxirgi bajarilgan ish">
-            <span className="story-ring">
-              <Image className="story-avatar" src={projectStoryImage} alt="" width={160} height={160} unoptimized />
-            </span>
-          </button>
-          <button type="button" className="story-link story-market" onClick={() => setActiveStory("market")} aria-label="Eng oxirgi market mahsuloti">
-            <span className="story-ring">
-              <Image className="story-avatar" src={marketStoryImage} alt="" width={160} height={160} unoptimized />
-            </span>
-          </button>
-          <button type="button" className="story-link story-comparison" onClick={() => setActiveStory("comparison")} aria-label="Eng oxirgi oldin va keyin taqqoslashi">
-            <span className="story-ring">
-              <Image className="story-avatar" src={comparisonStoryImage} alt="" width={160} height={160} unoptimized />
-            </span>
-          </button>
-          <button type="button" className="story-link story-article" onClick={() => setActiveStory("article")} aria-label="Eng oxirgi maqola">
-            <span className="story-ring">
-              <Image className="story-avatar" src={articleStoryImage} alt="" width={160} height={160} unoptimized />
-            </span>
-          </button>
-          <button type="button" className="story-link story-vlog" onClick={() => setActiveStory("vlog")} aria-label="Eng oxirgi vlog">
-            <span className="story-ring">
-              <Image className="story-avatar" src={videoStoryImage} alt="" width={160} height={160} unoptimized />
-            </span>
-          </button>
-          <button type="button" className="story-link story-video" onClick={() => setActiveStory("video")} aria-label="Eng oxirgi video">
-            <span className="story-ring">
-              <Image className="story-avatar" src={videoStoryImage} alt="" width={160} height={160} unoptimized />
-            </span>
-          </button>
+        <nav className="story-strip" aria-label="Ustaxona tarixi va bo‘limlari">
+          {[["project", "Ishlarimiz", mediaPreviewUrl(firstProject?.afterImage, ["small", "thumbnail"]), "/foto-albom"], ["comparison", "Natijalar", comparisonStoryImage, "/#oldin-keyin"], ["video", "Videolar", videoStoryImage, "/#video"], ["market", "Market", marketStoryImage, "/#market"], ["article", "Maqolalar", articleStoryImage, "/#maqola"]].map(([key, label, image, href]) => (
+            <Link key={key} href={href!} className={`story-link story-${key}`} onClick={(event) => { if (image) { event.preventDefault(); setActiveStory(key!); } }}>
+              <span className="story-ring">
+                {image ? <Image className="story-avatar" src={image} alt="" width={72} height={72} unoptimized loading="lazy" /> : <span className="story-fallback" aria-hidden="true">↗</span>}
+              </span>
+              <span className="story-label">{label}</span>
+            </Link>
+          ))}
         </nav>
 
-        <section className="hero-section">
+        <section className="hero-section" aria-labelledby="workshop-title">
           <div className="hero-content">
-            <span className="eyebrow">AVTOSALON USTAXONASI · ANGOR</span>
-            <h1>Avtosalon,<br /><em>yangidek</em> sokin va chiroyli.</h1>
-            <p>
-              Shumoizolyatsiya, chexol, potolok va salon poliki — Spark’dan Nexia’gacha.
-              Narxlar oldindan ochiq.
-            </p>
+            <span className="eyebrow">AVTOSALON USTAXONASI / ANGOR</span>
+            <h1 id="workshop-title">Salon —<br />har bir detalda <em>mahorat.</em></h1>
+            <p>Avtomobil chexoli, shumoizolyatsiya, polik va potolok tikish. Material va rangni tanlang, xizmatlarni ochiq narxnoma orqali hisoblang.</p>
             <div className="hero-actions">
-              <a className="button" href="#narx">Narxlarni ko‘rish</a>
-              <a className="button button-outline" href="tel:+998958049669">Yozilish</a>
+              <a className="button" href="#narx">Narxlarni ko‘rish <span aria-hidden="true">↗</span></a>
+              <a className="button button-outline" href="tel:+998958049669">Ustaxonaga yozilish</a>
             </div>
             <div className="hero-facts">
-              <span><b>01</b> Sifatli materiallar</span>
-              <span><b>02</b> Ochiq narxnoma</span>
-              <span><b>03</b> Kafolatli xizmat</span>
+              <span><b>01</b> Chexol va tikuv</span>
+              <span><b>02</b> Salon izolyatsiyasi</span>
+              <span><b>03</b> Ochiq narxlar</span>
             </div>
           </div>
           <div className="hero-art">
-            <div className="hero-idea" aria-live="polite">
-              <span className="idea-icon" aria-hidden="true">{DEMO_IDEAS[activeIdea][0]}</span>
-              <span className="eyebrow">USTAXONADAN MASLAHAT</span>
-              <h2>{DEMO_IDEAS[activeIdea][1]}</h2>
-              <p>{DEMO_IDEAS[activeIdea][2]}</p>
-              <div className="idea-dots" aria-label="Maslahatlarni tanlash">
-                {DEMO_IDEAS.map((idea, index) => (
-                  <button
-                    type="button"
-                    key={idea[1]}
-                    className={index === activeIdea ? "idea-dot idea-dot-active" : "idea-dot"}
-                    aria-label={`${idea[1]} maslahatini ko‘rsatish`}
-                    aria-pressed={index === activeIdea}
-                    onClick={() => setActiveIdea(index)}
-                  />
-                ))}
-              </div>
-            </div>
+            {projectStoryImage ? (
+              <figure className="workshop-hero-media">
+                <Image src={projectStoryImage} alt={firstProject?.title ?? "Ustaxonada bajarilgan salon ishi"} width={1200} height={900} sizes="(max-width: 860px) 100vw, 50vw" unoptimized loading="eager" fetchPriority="high" />
+                <CoverBrand />
+                <figcaption><span>USTAXONAMIZDAN</span><strong>Haqiqiy bajarilgan ish</strong><Link href="/foto-albom">Fotoalbom ↗</Link></figcaption>
+              </figure>
+            ) : <div className="workshop-hero-empty"><span>AVTOCHEXOL.UZ</span><Link href="/foto-albom">Ishlarimizni ko‘ring ↗</Link></div>}
           </div>
         </section>
 
@@ -910,6 +744,7 @@ export default function HomeClient({
                     width={420}
                     height={250}
                     unoptimized
+                    loading="lazy"
                   />
                 ) : (
                   <CarPlaceholder />
@@ -983,11 +818,8 @@ export default function HomeClient({
             </div>
           )}
           <div className="project-grid">
-            {visibleProjects.map((project, index) => {
-              const isDemo = project.isDemo === true;
-              const image = isDemo
-                ? demoImage(project.demoIndex ?? index)
-                : mediaUrl(project.afterImage) ?? demoImage(index);
+            {visibleProjects.map((project) => {
+              const image = mediaPreviewUrl(project.afterImage);
               return (
                 <article className="project-card" key={documentId(project)}>
                   <button
@@ -996,8 +828,8 @@ export default function HomeClient({
                     onClick={() => setGalleryProjectId(documentId(project))}
                     aria-label={`${project.vehicle?.name ?? "Avtomobil"} — ${project.title}, kattalashtirish`}
                   >
-                    <Image src={image} alt={project.title} width={1200} height={900} unoptimized />
-                    {!isDemo && mediaUrl(project.afterImage) && <CoverBrand />}
+                    {image ? <Image src={image} alt={project.title} width={1200} height={900} unoptimized loading="lazy" /> : <span className="cover-placeholder">Surat qo‘shilmagan</span>}
+                    {image && <CoverBrand />}
                     <span className="project-caption">
                       {project.vehicle?.name ?? "Avtomobil"} — {project.title}
                     </span>
@@ -1035,7 +867,7 @@ export default function HomeClient({
             <p className="project-empty">Bu avtomobil bo‘yicha bajarilgan ishlar hozircha qo‘shilmagan.</p>
           )}
           {(filteredProjects.length > visibleProjects.length ||
-            (projectFilter !== "Hammasi" && hasMoreProjects)) && (
+            hasMoreProjects) && (
             <button
               type="button"
               className="show-more-projects"
@@ -1045,6 +877,7 @@ export default function HomeClient({
               {isLoadingProjects ? "Yuklanmoqda…" : "Yana ko‘rsatish"}
             </button>
           )}
+          <Link className="portfolio-all-link" href="/foto-albom">Barcha ishlar fotoalbomi ↗</Link>
           {projectLoadError && <p className="project-empty" role="alert">{projectLoadError}</p>}
         </section>
 
@@ -1086,11 +919,11 @@ export default function HomeClient({
             </div>
             <a className="text-link" href="https://t.me/avtochexoluz2" target="_blank" rel="noreferrer">Telegram kanal <span>↗</span></a>
           </div>
+          {!displayArticles.length && <p className="empty-state">Maqolalar hozircha qo‘shilmagan.</p>}
           <div className="article-grid">
             {displayArticles.map((article) => (
               <ArticleCard
                 article={article}
-                demo={(article as DisplayArticle).isDemo === true}
                 key={documentId(article)}
               />
             ))}
@@ -1103,18 +936,14 @@ export default function HomeClient({
             <h2>Vlog va videolar</h2>
             <p>Instagram va YouTube’dan so‘nggi postlar. Videolarni bosib ko‘ring.</p>
           </div>
+          {!displayVideos.length && <p className="empty-state">Videolar hozircha qo‘shilmagan.</p>}
           <div className="video-grid">
             {displayVideos.map((video) => {
-              const demoVideo = (video as DisplayVideo).isDemo;
-              const demoIndex = (video as DisplayVideo).demoIndex ?? 0;
-              const src = demoVideo
-                ? DEMO_VIDEO
-                : safeVideoUrl(mediaUrl(video.video) ?? video.videoUrl);
-              const poster = demoVideo
-                ? demoImage(demoIndex)
-                : mediaUrl(video.thumbnail) ?? (src ? youtubeThumbnail(src) : undefined);
+              const src = safeVideoUrl(mediaUrl(video.video) ?? video.videoUrl);
+              const poster = mediaUrl(video.thumbnail) ?? (src ? youtubeThumbnail(src) : undefined);
               const isShort = isShortVideoUrl(src ?? "") ||
-                videoOrientations[documentId(video)] === "short";
+                videoOrientations[documentId(video)] === "short" ||
+                Boolean(video.thumbnail?.width && video.thumbnail?.height && video.thumbnail.height > video.thumbnail.width);
               return (
                 <article className={`video-card${isShort ? " video-card-short" : ""}`} key={documentId(video)}>
                   <button
@@ -1126,8 +955,8 @@ export default function HomeClient({
                   >
                     {poster ? (
                       <>
-                        <Image src={poster} alt="" width={1200} height={750} unoptimized />
-                        {!demoVideo && <CoverBrand />}
+                        <Image src={poster} alt={video.title} width={1200} height={750} unoptimized loading="lazy" />
+                        <CoverBrand />
                       </>
                     ) : (
                       <span className="video-placeholder">AVTOCHEXOL VLOG</span>
@@ -1135,24 +964,6 @@ export default function HomeClient({
                     {src && <span className="video-play" aria-hidden="true">▶</span>}
                     <span className="video-caption">{video.title}</span>
                   </button>
-                  {src && !demoVideo && !videoEmbedUrl(src) && (
-                    <video
-                      className="video-meta-reader"
-                      preload="metadata"
-                      src={src}
-                      muted
-                      onLoadedMetadata={(event) => {
-                        const element = event.currentTarget;
-                        if (!element.videoWidth || !element.videoHeight) return;
-                        const next = element.videoHeight > element.videoWidth ? "short" : "long";
-                        setVideoOrientations((current) =>
-                          current[documentId(video)] === next
-                            ? current
-                            : { ...current, [documentId(video)]: next },
-                        );
-                      }}
-                    />
-                  )}
                 </article>
               );
             })}
@@ -1165,13 +976,13 @@ export default function HomeClient({
             <h2>Market</h2>
             <p>Tayyor mahsulotlar, xizmatlar va foydali paketlar — buyurtma Telegram orqali.</p>
           </div>
+          {!displayMarketItems.length && <p className="empty-state">Market mahsulotlari hozircha qo‘shilmagan.</p>}
           <div className="market-grid">
             {displayMarketItems.map((item) => (
               <MarketCard
                 item={item}
                 onAdd={addToCart}
                 onOpen={(marketItem) => setMarketModalId(documentId(marketItem))}
-                demo={(item as DisplayMarketItem).isDemo === true}
                 key={documentId(item)}
               />
             ))}
@@ -1243,14 +1054,14 @@ export default function HomeClient({
             >
               ×
             </button>
-            <Image
+            {activeStoryDetails.image && <Image
               className="story-viewer-image"
               src={activeStoryDetails.image}
               alt={activeStoryDetails.title}
               width={900}
               height={1200}
               unoptimized
-            />
+            />}
             <div className="story-viewer-shade" />
             <div className="story-viewer-copy">
               <span>{activeStoryDetails.label}</span>
@@ -1285,19 +1096,17 @@ export default function HomeClient({
         >
           <section className="gallery-modal" role="dialog" aria-modal="true" aria-label="Bajarilgan ishlar galereyasi">
             <div className="gallery-image">
-              <Image
-                src={galleryProject.isDemo
-                  ? demoImage(galleryProject.demoIndex ?? galleryIndex)
-                  : mediaUrl(galleryProject.afterImage) ?? demoImage(galleryIndex)}
+              {mediaUrl(galleryProject.afterImage) ? <Image
+                src={mediaUrl(galleryProject.afterImage)!}
                 alt={`${galleryProject.vehicle?.name ?? "Avtomobil"} — ${galleryProject.title}`}
                 width={1200}
                 height={900}
                 unoptimized
-              />
-              {!galleryProject.isDemo && mediaUrl(galleryProject.afterImage) && <CoverBrand />}
+              /> : <span className="cover-placeholder">Surat qo‘shilmagan</span>}
+              {mediaUrl(galleryProject.afterImage) && <CoverBrand />}
               <button type="button" className="media-close" onClick={() => setGalleryProjectId(null)} aria-label="Yopish">×</button>
             </div>
-            {!galleryProject.isDemo && (galleryProject.gallery ?? []).some((media) => mediaUrl(media)) && (
+            {(galleryProject.gallery ?? []).some((media) => mediaUrl(media)) && (
               <div className="project-extra-gallery" aria-label="Qo‘shimcha rasm va videolar">
                 {(galleryProject.gallery ?? []).map((media, mediaIndex) => {
                   const url = mediaUrl(media);
@@ -1305,7 +1114,7 @@ export default function HomeClient({
                   const isVideo = media?.mime?.startsWith("video/") ||
                     /\.(mp4|webm|mov|m4v|ogv)(?:\?|$)/i.test(url);
                   return isVideo ? (
-                    <video key={`${url}-${mediaIndex}`} src={url} controls playsInline />
+                    <video key={`${url}-${mediaIndex}`} src={url} controls playsInline preload="none" />
                   ) : (
                     <Image
                       key={`${url}-${mediaIndex}`}
@@ -1377,7 +1186,7 @@ export default function HomeClient({
                   controls
                   playsInline
                   preload="metadata"
-                  poster={videoModalDemo ? demoImage((videoModal as DisplayVideo).demoIndex ?? 0) : mediaUrl(videoModal.thumbnail)}
+                  poster={mediaUrl(videoModal.thumbnail)}
                   src={videoModalSrc}
                   onLoadedMetadata={(event) => {
                     const element = event.currentTarget;
@@ -1411,7 +1220,7 @@ export default function HomeClient({
             <div className="market-modal-gallery">
               {marketModalImages.length ? marketModalImages.map((url, index) => (
                 <div className="market-modal-image" key={`${url}-${index}`}>
-                  <Image src={url} alt={`${marketModal.title} — rasm ${index + 1}`} width={1200} height={900} unoptimized />
+                  <Image src={url} alt={`${marketModal.title} — rasm ${index + 1}`} width={1200} height={900} unoptimized loading="lazy" />
                 </div>
               )) : (
                 <div className="market-modal-placeholder">AVTOCHEXOL</div>
@@ -1425,10 +1234,7 @@ export default function HomeClient({
               {marketModal.description && <p>{marketModal.description}</p>}
               <div className="market-modal-buy">
                 <strong>{formatPrice(marketModal.price)}</strong>
-                {(marketModal as DisplayMarketItem).isDemo ? (
-                  <a className="button" href="tel:+998958049669">Bog‘lanish</a>
-                ) : (
-                  <button
+                <button
                     type="button"
                     className="button"
                     disabled={marketModal.isAvailable === false}
@@ -1439,7 +1245,6 @@ export default function HomeClient({
                   >
                     {marketModal.isAvailable === false ? "Mavjud emas" : "Savatga qo‘shish"}
                   </button>
-                )}
               </div>
             </div>
           </section>

@@ -16,6 +16,8 @@ type Attributes = Record<string, unknown> & {
 export type MediaEntry = {
   url?: string;
   mime?: string;
+  width?: number;
+  height?: number;
   alternativeText?: string;
   formats?: Record<string, { url?: string }>;
 };
@@ -206,6 +208,16 @@ export function mediaUrl(media: Media | undefined, baseUrl = PUBLIC_MEDIA_URL) {
   const resolved = entry<NonNullable<Media>>(media);
   if (!resolved?.url) return undefined;
   return resolved.url.startsWith("http") ? resolved.url : `${baseUrl}${resolved.url}`;
+}
+
+// Reuse Strapi's existing renditions if present; never overwrite the R2 original.
+export function mediaPreviewUrl(media: Media | undefined, preference = ["medium", "large", "small"]) {
+  const resolved = entry<NonNullable<Media>>(media);
+  for (const name of preference) {
+    const url = resolved?.formats?.[name]?.url;
+    if (url) return mediaUrl({ url });
+  }
+  return mediaUrl(media);
 }
 
 export function formatPrice(value: number | string | null | undefined) {

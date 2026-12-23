@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import LoginForm from "./login-form";
 
-export const metadata = { title: "Biznes boshqaruvi — kirish" };
+export const metadata = { robots: { index: false, follow: false }, title: "Biznes boshqaruvi — kirish" };
 
 type LoginPageProps = {
   searchParams: Promise<{ access?: string; loggedOut?: string }>;

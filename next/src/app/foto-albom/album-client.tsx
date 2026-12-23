@@ -3,17 +3,18 @@
 import Image from "next/image";
 import CoverBrand from "../cover-brand";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { entries, Media, mediaUrl, Project } from "@/lib/strapi";
+import { entries, Media, mediaUrl, mediaPreviewUrl, Project } from "@/lib/strapi";
 
 type Props = {
   initialProjects: Project[];
+  initialPage: number;
   vehicleOptions: Array<{ name: string; slug: string }>;
 };
 
-export default function AlbumClient({ initialProjects, vehicleOptions }: Props) {
+export default function AlbumClient({ initialProjects, vehicleOptions, initialPage }: Props) {
   const [selectedVehicle, setSelectedVehicle] = useState("");
   const [projects, setProjects] = useState(initialProjects);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [hasMore, setHasMore] = useState(initialProjects.length === 20);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -52,7 +53,7 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
     setPage(1);
     setError("");
 
-    if (!vehicleSlug) {
+    if (!vehicleSlug && initialPage === 1) {
       setProjects(initialProjects);
       setHasMore(initialProjects.length === 20);
       setIsLoading(false);
@@ -67,7 +68,7 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
 
     try {
       const response = await fetch(
-        `/api/foto-albom?page=1&vehicleSlug=${encodeURIComponent(vehicleSlug)}`,
+        `/api/foto-albom?page=1${vehicleSlug ? `&vehicleSlug=${encodeURIComponent(vehicleSlug)}` : ""}`,
         { signal: controller.signal },
       );
       const payload: unknown = await response.json();
@@ -225,7 +226,7 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
                 }}
               >
                 <Image
-                  src={image}
+                  src={mediaPreviewUrl(project.afterImage) ?? image}
                   alt={`${project.vehicle?.name ?? "Avtomobil"} — ${project.title}, bajarilgan ish`}
                   width={720}
                   height={540}
@@ -247,6 +248,12 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
 
       {error && <p className="album-error" role="alert">{error}</p>}
       {isLoading && <p className="album-loading" role="status">Rasmlar yuklanmoqda…</p>}
+      {!selectedVehicle && (initialPage > 1 || hasMore) && (
+        <nav className="album-pagination" aria-label="Fotoalbom sahifalari">
+          {initialPage > 1 && <a href={initialPage === 2 ? "/foto-albom" : `/foto-albom?page=${initialPage - 1}`}>← Oldingi sahifa</a>}
+          {hasMore && <a href={`/foto-albom?page=${page + 1}`}>Keyingi sahifa →</a>}
+        </nav>
+      )}
       {hasMore && <div className="album-sentinel" ref={sentinelRef} aria-hidden="true" />}
       {!hasMore && projects.length > 0 && (
         <p className="album-end">Barcha rasmlarni ko‘rdingiz.</p>
@@ -295,6 +302,7 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
                 className="album-lightbox-video"
                 src={albumMedia[lightboxIndex].url}
                 controls
+                preload="metadata"
                 autoPlay
                 playsInline
               />

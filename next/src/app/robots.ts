@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/business-admin/", "/api/"],
+        disallow: ["/business-admin", "/api/"],
       },
     ],
     sitemap: "https://avtochexol.uz/sitemap.xml",

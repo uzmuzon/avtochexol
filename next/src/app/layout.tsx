@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./workshop.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://avtochexol.uz"),
@@ -9,21 +10,6 @@ export const metadata: Metadata = {
   },
   description:
     "Surxondaryo, Angor shahrida avtomobil chexoli, shumoizolyatsiya, salon poligi, rul va potolok tikish xizmatlari.",
-  keywords: ["avtochexol", "avtomobil chexoli", "avtosalon tikish", "shumoizolyatsiya", "Angor", "Surxondaryo"],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "uz_UZ",
-    url: "/",
-    siteName: "AvtoChexol.uz",
-    title: "AvtoChexol.uz — avtomobil salonini tikish",
-    description: "Avtomobil salonini tikish, shumoizolyatsiya va salon poligi xizmatlari.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "AvtoChexol.uz",
-    description: "Avtomobil salonini tikish va ta'mirlash xizmatlari.",
-  },
   robots: {
     index: true,
     follow: true,
@@ -58,7 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
         />
         {children}
       </body>

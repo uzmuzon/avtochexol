@@ -1,12 +1,9 @@
+import { publicMetadata } from "@/lib/public-seo";
 import { connection } from "next/server";
-import type { Metadata } from "next";
 import { getCollection, Vehicle } from "@/lib/strapi";
 import CalculatorClient from "./calculator-client";
 
-export const metadata: Metadata = {
-  title: "Narx kalkulyatori — Avtochexol.uz",
-  description: "Avtomobil xizmatlari va qo‘shimcha ishlar uchun tezkor hisob-kitob.",
-};
+export const metadata = publicMetadata("/kalkulyator", "Avtomobil saloni narx kalkulyatori", "Avtomobil rusumini va kerakli salon xizmatlarini tanlab, umumiy narxni hisoblang.");
 
 export const instant = false;
 

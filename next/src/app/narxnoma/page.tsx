@@ -1,6 +1,9 @@
+import { publicMetadata } from "@/lib/public-seo";
 import { connection } from "next/server";
 import { getCollection, Vehicle } from "@/lib/strapi";
 import PricingClient from "./pricing-client";
+
+export const metadata = publicMetadata("/narxnoma", "Avtomobil saloni xizmatlari narxnomasi", "Angor ustaxonasida avtomobil rusumiga qarab chexol, shumoizolyatsiya va salon xizmatlari narxlarini ko‘ring.");
 
 export const instant = false;
 
