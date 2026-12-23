@@ -23,7 +23,7 @@ export default function DriveExperience({photo,photoAlt,blocked}:{photo?:string;
  const quiet=useCallback(()=>{if(motor.current)motorRamp(motor.current,false,false)},[]);
  useEffect(()=>{driveMode.current=mode;muteState.current=muted;if(mode!=="on"||muted||blocked)quiet()},[mode,muted,blocked,quiet]);
  useEffect(()=>{
-  let frame=0; const scroll=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const line=Math.min(160,innerHeight*.25);let active=0;stops.forEach(([id],i)=>{const element=document.getElementById(id);if(element&&element.getBoundingClientRect().top<=line)active=i});sectionIndex.current=active;setPosition(active)})};
+  let frame=0; const scroll=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{const line=180;let active=0;stops.forEach(([id],i)=>{const element=document.getElementById(id);if(element&&element.getBoundingClientRect().top<=line)active=i});if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)active=stops.length-1;sectionIndex.current=active;setPosition(active)})};
   const visibility=()=>{if(document.hidden)quiet()};window.addEventListener("scroll",scroll,{passive:true});window.addEventListener("resize",scroll);document.addEventListener("visibilitychange",visibility);window.addEventListener("pagehide",quiet);scroll();
   return()=>{cancelAnimationFrame(frame);window.removeEventListener("scroll",scroll);window.removeEventListener("resize",scroll);document.removeEventListener("visibilitychange",visibility);window.removeEventListener("pagehide",quiet);if(timer.current)clearTimeout(timer.current);if(motor.current){void motor.current.context.close();motor.current=null}};
  },[quiet]);
@@ -41,7 +41,7 @@ export default function DriveExperience({photo,photoAlt,blocked}:{photo?:string;
  function go(index:number){
   if(busy.current||blocked)return;const el=document.getElementById(stops[index][0]);if(!el)return;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;busy.current=true;setRev(true);if(driveMode.current==="on")play(true);if(timer.current)clearTimeout(timer.current);
-  if(!reduced)el.animate([{transform:"translateY(16px)",opacity:.78},{transform:"translateY(0)",opacity:1}],{duration:700,easing:"cubic-bezier(.2,.75,.3,1)"});
+  if(!reduced&&typeof el.animate==="function")el.animate([{transform:"translateY(16px)",opacity:.78},{transform:"translateY(0)",opacity:1}],{duration:700,easing:"cubic-bezier(.2,.75,.3,1)"});
   el.scrollIntoView({behavior:reduced?"instant":"smooth",block:"start"});sectionIndex.current=index;setPosition(index);
   timer.current=setTimeout(()=>{busy.current=false;setRev(false);quiet()},reduced?100:900)
  }
