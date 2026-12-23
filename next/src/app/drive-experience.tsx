@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type Keybo
 
 const stops = [["drive","Start"],["narx","Narxlar"],["ish","Ishlarimiz"],["oldin-keyin","Natijalar"],["maqola","Maqolalar"],["video","Videolar"],["market","Market"],["aloqa","Aloqa"]] as const;
 type Motor = {context: AudioContext; volume: GainNode; source: AudioBufferSourceNode | null; filter:BiquadFilterNode; cancelled:boolean};
+function cancelMotor(value: Motor){value.cancelled=true;void value.context.close().catch(()=>undefined)}
 function createMotor():Motor{
  const context=new AudioContext(), volume=context.createGain(), filter=context.createBiquadFilter();
  volume.gain.value=0;filter.type="lowpass";filter.frequency.value=430;
@@ -38,6 +39,17 @@ function motorRamp(motor:Motor,rev:boolean,on:boolean){
  motor.filter.frequency.setTargetAtTime(rev?1900:600,t,.22);
  motor.source?.playbackRate.setTargetAtTime(rev?2.65:1,t,rev?.27:.38);
 }
+function Accelerator({className,label,onEngage,onDisengage}:{className:string;label:string;onEngage:()=>void;onDisengage:(navigate:boolean)=>void}){
+ return <button type="button" className={className} aria-label={label}
+ onPointerDown={(event:PointerEvent<HTMLButtonElement>)=>{if(event.button!==0)return;event.currentTarget.setPointerCapture(event.pointerId);onEngage()}}
+ onPointerUp={()=>onDisengage(true)}
+ onPointerCancel={()=>onDisengage(false)}
+ onLostPointerCapture={()=>onDisengage(false)}
+ onKeyDown={(event:KeyboardEvent<HTMLButtonElement>)=>{if(event.key===" "||event.key==="Enter"){event.preventDefault();if(!event.repeat)onEngage()}}}
+ onKeyUp={(event:KeyboardEvent<HTMLButtonElement>)=>{if(event.key===" "||event.key==="Enter"){event.preventDefault();onDisengage(true)}}}
+ onBlur={()=>onDisengage(false)}
+ onClick={(event:MouseEvent<HTMLButtonElement>)=>{if(event.detail===0){onEngage();onDisengage(true)}}}><i aria-hidden="true"/><span>GAZ</span></button>
+}
 export default function DriveExperience({photo,photoAlt,blocked}:{photo?:string; photoAlt:string; blocked:boolean}) {
  const [mode,setMode]=useState<"off"|"on"|"skipped">("off"),[muted,setMuted]=useState(false),[rev,setRev]=useState(false),[position,setPosition]=useState(0),[soundUnavailable,setSoundUnavailable]=useState(false);
  const motor=useRef<Motor|null>(null), timer=useRef<ReturnType<typeof setTimeout>|null>(null), busy=useRef(false), sectionIndex=useRef(0),driveMode=useRef(mode), muteState=useRef(muted), held=useRef(false), heldTarget=useRef(0), blockedRef=useRef(blocked);
@@ -58,7 +70,7 @@ export default function DriveExperience({photo,photoAlt,blocked}:{photo?:string;
   try{
    if(!current){current=createMotor();motor.current=current;await current.context.resume();await loadMotor(current)}
    if(motor.current===current&&driveMode.current==="on"&&!muteState.current&&!document.hidden)motorRamp(current,held.current,true);
-  }catch{if(current&&motor.current===current){setSoundUnavailable(true);current.cancelled=true;void current.context.close().catch(()=>undefined);motor.current=null}}
+  }catch{if(current&&motor.current===current){setSoundUnavailable(true);cancelMotor(current);motor.current=null}}
  }
  function toggleMute(){const next=!muteState.current;muteState.current=next;setMuted(next);if(next)quiet();else if(motor.current&&driveMode.current==="on"&&!document.hidden)motorRamp(motor.current,held.current,true)}
  function go(index:number){
@@ -73,16 +85,6 @@ export default function DriveExperience({photo,photoAlt,blocked}:{photo?:string;
   if(motor.current&&driveMode.current==="on"&&!muteState.current&&!document.hidden)motorRamp(motor.current,true,true)
  }
  function disengage(navigate:boolean){if(!held.current)return;const target=heldTarget.current;release();if(navigate)go(target)}
- function pedalProps(index:number){return {
-  onPointerDown:(event:PointerEvent<HTMLButtonElement>)=>{if(event.button!==0)return;event.currentTarget.setPointerCapture(event.pointerId);engage(index)},
-  onPointerUp:()=>disengage(true),
-  onPointerCancel:()=>disengage(false),
-  onLostPointerCapture:()=>disengage(false),
-  onKeyDown:(event:KeyboardEvent<HTMLButtonElement>)=>{if(event.key===" "||event.key==="Enter"){event.preventDefault();if(!event.repeat)engage(index)}},
-  onKeyUp:(event:KeyboardEvent<HTMLButtonElement>)=>{if(event.key===" "||event.key==="Enter"){event.preventDefault();disengage(true)}},
-  onBlur:()=>disengage(false),
-  onClick:(event:MouseEvent<HTMLButtonElement>)=>{if(event.detail===0&&!held.current){engage(index);disengage(true)}}
- }}
  function skip(){driveMode.current="skipped";setMode("skipped");quiet();release();const old=motor.current;if(old){old.cancelled=true;motor.current=null;setTimeout(()=>{void old.context.close().catch(()=>undefined)},320)}go(1)}
  const next=position===stops.length-1?0:position+1;
  return <>
@@ -94,11 +96,11 @@ export default function DriveExperience({photo,photoAlt,blocked}:{photo?:string;
  <div className="drive-instruments"><div className="drive-gauge"><svg viewBox="0 0 200 145" aria-hidden="true"><path className="dial-base" d="M24 112 A78 78 0 1 1 176 112"/><path className="dial-power" d="M24 112 A78 78 0 1 1 176 112"/><path className="dial-needle" d="M100 100 L100 36"/><circle cx="100" cy="100" r="5"/></svg><strong>{rev?"4.8":mode==="on"?"0.8":"0.0"}</strong><span>×1000 RPM</span></div>
  <div className="drive-ignition"><button type="button" className="drive-key" onClick={ignite} aria-pressed={mode==="on"}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 3v9M6 6a9 9 0 1 0 12 0" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg><b>{mode==="on"?"STOP":"START"}</b><small>ENGINE</small></button><span>{mode==="on"?"Tayyor":"Kalitni bosing"}</span></div>
  <div className="drive-gauge drive-speed"><svg viewBox="0 0 200 145" aria-hidden="true"><path className="dial-base" d="M24 112 A78 78 0 1 1 176 112"/><path className="dial-power" d="M24 112 A78 78 0 1 1 176 112"/><path className="dial-needle" d="M100 100 L100 36"/><circle cx="100" cy="100" r="5"/></svg><strong>{rev?"60":"0"}</strong><span>KM/H · SIMULYATSIYA</span></div></div>
- <div className="drive-controls"><button type="button" onClick={toggleMute} aria-pressed={muted}>{muted?"Ovoz o‘chiq":"Ovoz yoqilgan"}</button><button type="button" onClick={skip}>O‘tkazib yuborish ↓</button><button type="button" className="drive-go accelerator" {...pedalProps(next)} aria-label="Gaz pedalini bosib turing, qo‘yib yuborib keyingi bo‘limga o‘ting"><i aria-hidden="true"/><span>GAZ</span></button></div>
+ <div className="drive-controls"><button type="button" onClick={toggleMute} aria-pressed={muted}>{muted?"Ovoz o‘chiq":"Ovoz yoqilgan"}</button><button type="button" onClick={skip}>O‘tkazib yuborish ↓</button><Accelerator className="drive-go accelerator" label="Gaz pedalini bosib turing, qo‘yib yuborib keyingi bo‘limga o‘ting" onEngage={()=>engage(next)} onDisengage={disengage}/></div>
  {soundUnavailable&&<p className="drive-hint">Bu brauzerda motor ovozi ishlamaydi. Boshqaruv faol.</p>}<p className="drive-hint">START bosing. Gaz pedalini bosib turing, qo‘yib yuborsangiz keyingi bo‘lim ochiladi. Oddiy aylantirish ham ishlaydi.</p><div className="drive-credits">Ovoz: <a href="https://freesound.org/people/Lumamorph/sounds/636066/" target="_blank" rel="noopener noreferrer">Lumamorph, V8 dala yozuvi</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, moslashtirilgan. BMW M5 yozuvi emas.</div></div>
  </section>
  <aside className={`drive-pedal ${position>0&&!blocked?"pedal-visible":""} ${rev?"pedal-rev":""}`} aria-label="Sayt yo‘l boshqaruvi" inert={position===0||blocked}>
  <div><span className="pedal-location" aria-live="polite">{String(position+1).padStart(2,"0")} / {stops.length} · {stops[position][1]}</span><span className="pedal-target">Keyingi: {stops[next][1]}</span><div className="pedal-progress" aria-hidden="true"><i style={{width:`${(position+1)/stops.length*100}%`}}/></div></div>
- <button type="button" className="pedal-mute" onClick={toggleMute} aria-label={muted?"Ovozni yoqish":"Ovozni o‘chirish"} aria-pressed={muted}>{muted?"♫×":"♫"}</button><button type="button" className="pedal-gas accelerator" {...pedalProps(next)} aria-label={`Gaz: ${stops[next][1]} bo‘limiga o‘tish`}><i aria-hidden="true"/><span>GAZ</span></button></aside>
+ <button type="button" className="pedal-mute" onClick={toggleMute} aria-label={muted?"Ovozni yoqish":"Ovozni o‘chirish"} aria-pressed={muted}>{muted?"♫×":"♫"}</button><Accelerator className="pedal-gas accelerator" label={`Gaz: ${stops[next][1]} bo‘limiga o‘tish`} onEngage={()=>engage(next)} onDisengage={disengage}/></aside>
  </>;
 }
