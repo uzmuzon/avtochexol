@@ -7,7 +7,7 @@ const loadHome = cache(loadSiteData);
 
 export async function generateMetadata() {
   const data = await loadHome();
-  const photo = data.projects.map((project) => mediaUrl(project.afterImage)).find(Boolean);
+  const photo = mediaUrl(data.projects.find((project) => /o‘rindiq.*chexol|chexol.*o‘rindiq/i.test(project.title) && mediaUrl(project.afterImage))?.afterImage) ?? data.projects.map((project) => mediaUrl(project.afterImage)).find(Boolean);
   return publicMetadata("/", "Avtomobil chexoli va salon tikish — Angor", "Angorda avtomobil chexoli, shumoizolyatsiya, salon poligi va potolok tikish. Haqiqiy ishlar, xizmatlar narxi va ustaxona bilan bog‘lanish.", photo);
 }
 
