@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import CoverBrand from "./cover-brand";
+import CockpitShowroom from "./cockpit-showroom";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Article,
@@ -681,29 +682,23 @@ export default function HomeClient({
           ))}
         </nav>
 
-        <section className="hero-section" aria-labelledby="workshop-title">
-          <div className="hero-content">
-            <span className="eyebrow">AVTOSALON USTAXONASI / ANGOR</span>
-            <h1 id="workshop-title">Salon —<br />har bir detalda <em>mahorat.</em></h1>
-            <p>Avtomobil chexoli, shumoizolyatsiya, polik va potolok tikish. Material va rangni tanlang, xizmatlarni ochiq narxnoma orqali hisoblang.</p>
-            <div className="hero-actions">
-              <a className="button" href="#narx">Narxlarni ko‘rish <span aria-hidden="true">↗</span></a>
-              <a className="button button-outline" href="tel:+998958049669">Ustaxonaga yozilish</a>
+        <section className="hero-section immersive-hero" aria-labelledby="workshop-title">
+          <div className="hero-content immersive-heading">
+            <div className="immersive-title">
+              <span className="eyebrow">AVTOSALON USTAXONASI / ANGOR</span>
+              <h1 id="workshop-title">Salon ichiga <em>nazar tashlang.</em></h1>
             </div>
-            <div className="hero-facts">
-              <span><b>01</b> Chexol va tikuv</span>
-              <span><b>02</b> Salon izolyatsiyasi</span>
-              <span><b>03</b> Ochiq narxlar</span>
+            <div className="immersive-intro">
+              <p>Avtomobil chexoli, shumoizolyatsiya, polik va potolok tikish. Rang va tikuvni virtual salonda sinab ko‘ring; haqiqiy ishlarimiz va xizmat narxlari quyida.</p>
+              <div className="hero-actions">
+                <a className="button" href="#narx">Narxlarni ko‘rish <span aria-hidden="true">↗</span></a>
+                <a className="button button-outline" href="tel:+998958049669">Ustaxonaga yozilish</a>
+              </div>
             </div>
           </div>
-          <div className="hero-art">
-            {projectStoryImage ? (
-              <figure className="workshop-hero-media">
-                <Image src={projectStoryImage} alt={firstProject?.title ?? "Ustaxonada bajarilgan salon ishi"} width={1200} height={900} sizes="(max-width: 860px) 100vw, 50vw" unoptimized loading="eager" fetchPriority="high" />
-                <CoverBrand />
-                <figcaption><span>USTAXONAMIZDAN</span><strong>Haqiqiy bajarilgan ish</strong><Link href="/foto-albom">Fotoalbom ↗</Link></figcaption>
-              </figure>
-            ) : <div className="workshop-hero-empty"><span>AVTOCHEXOL.UZ</span><Link href="/foto-albom">Ishlarimizni ko‘ring ↗</Link></div>}
+          <div className="hero-art immersive-art">
+            <CockpitShowroom photo={mediaPreviewUrl(allProjects.find((project) => /o‘rindiq.*chexol|chexol.*o‘rindiq/i.test(project.title) && mediaUrl(project.afterImage))?.afterImage, ["large", "medium"]) ?? projectStoryImage}
+              photoAlt={allProjects.find((project) => /o‘rindiq.*chexol|chexol.*o‘rindiq/i.test(project.title) && mediaUrl(project.afterImage))?.title ?? firstProject?.title ?? "Ustaxonada bajarilgan salon ishi"} />
           </div>
         </section>
 
