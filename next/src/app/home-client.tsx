@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import CoverBrand from "./cover-brand";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Article,
@@ -996,6 +997,7 @@ export default function HomeClient({
                     aria-label={`${project.vehicle?.name ?? "Avtomobil"} — ${project.title}, kattalashtirish`}
                   >
                     <Image src={image} alt={project.title} width={1200} height={900} unoptimized />
+                    {!isDemo && mediaUrl(project.afterImage) && <CoverBrand />}
                     <span className="project-caption">
                       {project.vehicle?.name ?? "Avtomobil"} — {project.title}
                     </span>
@@ -1123,7 +1125,10 @@ export default function HomeClient({
                     aria-label={`${video.title} videosini ochish`}
                   >
                     {poster ? (
-                      <Image src={poster} alt="" width={1200} height={750} unoptimized />
+                      <>
+                        <Image src={poster} alt="" width={1200} height={750} unoptimized />
+                        {!demoVideo && <CoverBrand />}
+                      </>
                     ) : (
                       <span className="video-placeholder">AVTOCHEXOL VLOG</span>
                     )}
@@ -1289,6 +1294,7 @@ export default function HomeClient({
                 height={900}
                 unoptimized
               />
+              {!galleryProject.isDemo && mediaUrl(galleryProject.afterImage) && <CoverBrand />}
               <button type="button" className="media-close" onClick={() => setGalleryProjectId(null)} aria-label="Yopish">×</button>
             </div>
             {!galleryProject.isDemo && (galleryProject.gallery ?? []).some((media) => mediaUrl(media)) && (
