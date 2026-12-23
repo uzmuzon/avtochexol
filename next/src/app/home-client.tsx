@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import CoverBrand from "./cover-brand";
 import CockpitShowroom from "./cockpit-showroom";
+import type { CockpitPhoto } from "./cockpit-showroom";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Article,
@@ -368,6 +369,22 @@ export default function HomeClient({
   const articleStoryImage = mediaUrl(firstArticle?.cover);
   const firstVideoSrc = firstVideo && safeVideoUrl(mediaUrl(firstVideo.video) ?? firstVideo.videoUrl);
   const videoStoryImage = mediaUrl(firstVideo?.thumbnail) ?? (firstVideoSrc ? youtubeThumbnail(firstVideoSrc) : undefined);
+  const cockpitPhotos: CockpitPhoto[] = [];
+  for (const project of allProjects) {
+    const view = /eshik/i.test(project.title) ? "door" : /tarpeda|panel/i.test(project.title) ? "driver" : /o‘rindiq|chexol/i.test(project.title) ? "seat" : null;
+    if (!view) continue;
+    for (const media of [project.afterImage, ...(project.gallery ?? [])]) {
+      const url = mediaPreviewUrl(media, ["large", "medium"]);
+      if (!url || media?.mime?.startsWith("video/") || /\.(mp4|mov|webm|m4v)(?:[?#]|$)/i.test(url)) continue;
+      if (cockpitPhotos.some((photo) => photo.src === url) || cockpitPhotos.filter((photo) => photo.view === view).length >= 6) continue;
+      cockpitPhotos.push({ view, src: url, alt: project.title });
+    }
+  }
+  for (const video of displayVideos) {
+    if (!/tarpeda|panel|old panel|rul/i.test(video.title)) continue;
+    const image = mediaPreviewUrl(video.thumbnail, ["large", "medium"]);
+    if (image && !cockpitPhotos.some((entry) => entry.src === image)) cockpitPhotos.push({ view: "driver", src: image, alt: video.title });
+  }
   const firstArticleUrl = firstArticle
     ? `/maqola/${encodeURIComponent(firstArticle.slug ?? documentId(firstArticle))}`
     : "/#maqola";
@@ -697,7 +714,7 @@ export default function HomeClient({
             </div>
           </div>
           <div className="hero-art immersive-art">
-            <CockpitShowroom photo={mediaPreviewUrl(allProjects.find((project) => /o‘rindiq.*chexol|chexol.*o‘rindiq/i.test(project.title) && mediaUrl(project.afterImage))?.afterImage, ["large", "medium"]) ?? projectStoryImage}
+            <CockpitShowroom photos={cockpitPhotos} photo={mediaPreviewUrl(allProjects.find((project) => /o‘rindiq.*chexol|chexol.*o‘rindiq/i.test(project.title) && mediaUrl(project.afterImage))?.afterImage, ["large", "medium"]) ?? projectStoryImage}
               photoAlt={allProjects.find((project) => /o‘rindiq.*chexol|chexol.*o‘rindiq/i.test(project.title) && mediaUrl(project.afterImage))?.title ?? firstProject?.title ?? "Ustaxonada bajarilgan salon ishi"} />
           </div>
         </section>
