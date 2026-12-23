@@ -386,6 +386,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .project-card { min-width: 0; overflow: hidden; border-radius: 17px; background: #292c33; }
 .project-preview { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 0; padding: 0; background: #343840; color: white; cursor: pointer; text-align: left; }
 .project-preview img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+/* Compact brand stamp on photo/video covers, above the image and caption gradients. */
+.cover-brand { position: absolute; z-index: 2; top: 8px; left: 8px; display: inline-flex; align-items: baseline; max-width: calc(100% - 46px); padding: 4px 7px; border-radius: 6px; background: #111720d9; color: #fff; font-size: clamp(8px, 1.1vw, 12px); font-weight: 850; letter-spacing: -.055em; line-height: 1.1; white-space: nowrap; pointer-events: none; }
+.cover-brand > span { color: #67b8ff; }
+.cover-brand > small { margin-left: 1px; font-size: .72em; letter-spacing: .02em; }
+.gallery-image .cover-brand { top: 12px; left: 12px; font-size: 12px; }
+
 .project-social-actions { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 8px 11px 9px; border-top: 1px solid #3a3d44; color: #dfe2e7; }
 .project-social-actions span { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 50%; transition: background .18s, color .18s, transform .18s; }
 .project-social-actions span:hover { background: #3b4049; color: white; transform: translateY(-1px); }

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import CoverBrand from "../cover-brand";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { entries, Media, mediaUrl, Project } from "@/lib/strapi";
 
@@ -231,6 +232,7 @@ export default function AlbumClient({ initialProjects, vehicleOptions }: Props) 
                   unoptimized
                   loading="lazy"
                 />
+                <CoverBrand />
                 <div className="album-card-caption">
                   <strong>{project.vehicle?.name ?? "Avtomobil"}</strong>
                   <span>{project.title}</span>
