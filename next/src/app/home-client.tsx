@@ -368,6 +368,10 @@ export default function HomeClient({
   const articleStoryImage = mediaUrl(firstArticle?.cover);
   const firstVideoSrc = firstVideo && safeVideoUrl(mediaUrl(firstVideo.video) ?? firstVideo.videoUrl);
   const videoStoryImage = mediaUrl(firstVideo?.thumbnail) ?? (firstVideoSrc ? youtubeThumbnail(firstVideoSrc) : undefined);
+
+  // Actual restored portfolio assets only; decorative below-fold images load lazily.
+  const bgPhoto=(pattern:RegExp, fallback:number)=>mediaPreviewUrl(allProjects.find(project=>pattern.test(project.title)&&mediaUrl(project.afterImage))?.afterImage??allProjects[fallback]?.afterImage,["large","medium"]);
+  const doorBackground=bgPhoto(/eshik/i,0),seatBackground=bgPhoto(/o‘rindiq|chexol/i,3),floorBackground=bgPhoto(/poli/i,1),detailBackground=bgPhoto(/qizil|kontur/i,5),creamBackground=bgPhoto(/jigarrang|qizg‘ish/i,6),dashboardBackground=mediaPreviewUrl(displayVideos.find(video=>/old panel|tarpeda|panel/i.test(video.title))?.thumbnail,["large","medium"])??bgPhoto(/panel/i,4);
   const firstArticleUrl = firstArticle
     ? `/maqola/${encodeURIComponent(firstArticle.slug ?? documentId(firstArticle))}`
     : "/#maqola";
@@ -682,10 +686,10 @@ export default function HomeClient({
           ))}
         </nav>
 
-        <DriveExperience photo={mediaPreviewUrl(allProjects.find((project) => /o‘rindiq.*chexol|chexol.*o‘rindiq/i.test(project.title) && mediaUrl(project.afterImage))?.afterImage, ["large", "medium"]) ?? projectStoryImage}
-          photoAlt={firstProject?.title ?? "Ustaxonada bajarilgan salon ishi"} blocked={Boolean(galleryProjectId || comparisonModalId || videoModalId || marketModalId || cartOpen || activeStory)} />
+        <DriveExperience photo="/drive/bmw-m5.webp" photoAlt="BMW M5 F90 — namoyish surati, ustaxona buyurtmasi emas" blocked={Boolean(galleryProjectId || comparisonModalId || videoModalId || marketModalId || cartOpen || activeStory)} />
 
-        <section id="narx" className="section section-white">
+        <section id="narx" className="section section-white drive-section-photo">
+          {doorBackground && <Image className="section-backdrop" src={doorBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="section-heading heading-inline">
             <div>
               <span className="eyebrow">01 · NARXLAR</span>
@@ -772,7 +776,8 @@ export default function HomeClient({
           )}
         </section>
 
-        <section id="ish" className="section section-dark">
+        <section id="ish" className="section section-dark drive-section-photo">
+          {seatBackground && <Image className="section-backdrop" src={seatBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="section-heading section-heading-dark">
             <span className="eyebrow">02 · PORTFOLIO</span>
             <h2>Bajargan ishlarimiz</h2>
@@ -859,7 +864,8 @@ export default function HomeClient({
           {projectLoadError && <p className="project-empty" role="alert">{projectLoadError}</p>}
         </section>
 
-        <section id="oldin-keyin" className="section section-soft comparison-section">
+        <section id="oldin-keyin" className="section section-soft comparison-section drive-section-photo">
+          {floorBackground && <Image className="section-backdrop" src={floorBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="section-heading">
             <span className="eyebrow">03 · NATIJA</span>
             <h2>Oldin va keyin</h2>
@@ -888,7 +894,8 @@ export default function HomeClient({
           )}
         </section>
 
-        <section id="maqola" className="section section-soft">
+        <section id="maqola" className="section section-soft drive-section-photo">
+          {dashboardBackground && <Image className="section-backdrop" src={dashboardBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="section-heading heading-inline">
             <div>
               <span className="eyebrow">04 · FOYDALI</span>
@@ -908,7 +915,8 @@ export default function HomeClient({
           </div>
         </section>
 
-        <section id="video" className="section section-soft">
+        <section id="video" className="section section-soft drive-section-photo">
+          {detailBackground && <Image className="section-backdrop" src={detailBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="section-heading">
             <span className="eyebrow">05 · VIDEO</span>
             <h2>Vlog va videolar</h2>
@@ -948,7 +956,8 @@ export default function HomeClient({
           </div>
         </section>
 
-        <section id="market" className="section market-section">
+        <section id="market" className="section market-section drive-section-photo">
+          {creamBackground && <Image className="section-backdrop" src={creamBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="section-heading">
             <span className="eyebrow">06 · DO‘KON</span>
             <h2>Market</h2>
@@ -967,7 +976,8 @@ export default function HomeClient({
           </div>
         </section>
 
-        <section className="section payment-section">
+        <section className="section payment-section drive-section-photo">
+          {seatBackground && <Image className="section-backdrop" src={seatBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="section-heading">
             <span className="eyebrow">07 · TO‘LOV</span>
             <h2>Qulay to‘lov</h2>
@@ -980,7 +990,8 @@ export default function HomeClient({
           </div>
         </section>
 
-        <section id="aloqa" className="contact-section">
+        <section id="aloqa" className="contact-section drive-section-photo">
+          {dashboardBackground && <Image className="section-backdrop" src={dashboardBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
           <div className="contact-copy">
             <span className="eyebrow">08 · BIZ BILAN BOG‘LANING</span>
             <h2>Avtomobilingizga<br />yangicha ko‘rinish bering.</h2>
