@@ -39,3 +39,38 @@
 
 #top>.drive-section-photo.section-dark .eyebrow,#top>.drive-section-photo.contact-section .eyebrow{color:#fff}
 #top>.drive-section-photo:not(.section-dark):not(.contact-section) .eyebrow{color:#17406a}
+
+/* Edge-mounted route map: the collapsed timeline leaves the content and price selector unobstructed. */
+.drive-side{position:fixed;z-index:30;right:0;top:50%;transform:translate(12px,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:44px;padding:4px 0 5px;border:1px solid #6b8398;border-right:0;border-radius:13px 0 0 13px;background:#101b24f5;color:#eaf2fa;box-shadow:0 5px 22px #0005;opacity:0;visibility:hidden;transition:transform .18s,opacity .18s,visibility .18s}
+.drive-side.side-visible{opacity:1;visibility:visible;transform:translate(0,-50%)}
+.drive-side button{cursor:pointer;color:inherit;border:0;background:none}
+.drive-side button:focus-visible{outline:2px solid #83c7ff;outline-offset:-2px;border-radius:6px}
+.side-toggle{display:flex;flex-direction:column;align-items:center;justify-content:center;width:42px;min-height:40px;font-weight:800;font-size:20px;line-height:1;gap:2px}
+.side-count{font-size:10px;font-variant-numeric:tabular-nums;color:#b8d8ec}
+.side-map{position:relative;display:grid;justify-items:center;gap:7px;width:22px;padding:3px 0}
+.side-map::before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:#536879}
+.side-map i{position:relative;width:7px;height:7px;border-radius:50%;border:1px solid #8099a9;background:#182630}
+.side-map i.side-past{background:#83c7ff;border-color:#83c7ff}
+.side-map i.side-now{width:9px;height:9px;background:#fff;border-color:#83c7ff;box-shadow:0 0 9px #83c7ff}
+.side-label{display:block;max-height:82px;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:10px;font-weight:700;color:#b5d7ef;letter-spacing:.05em;overflow:hidden}
+.side-mute{min-height:38px;min-width:42px;font-size:12px;font-weight:800}
+.drive-side .side-gas{display:grid;justify-items:center;align-items:center;gap:4px;padding:3px 0 4px;min-height:67px;width:42px;touch-action:none;user-select:none}
+.drive-side .side-gas i{height:43px;width:23px;transform:skew(-7deg) perspective(120px) rotateX(10deg)}
+.drive-side .side-gas span{font-size:8px;letter-spacing:.08em}
+.drive-side .side-gas:active i,.side-rev .side-gas i{transform:skew(-7deg) perspective(120px) rotateX(22deg) translateY(3px);box-shadow:0 1px 0 #263a49,0 0 13px #83c7ff}
+.side-route{position:absolute;right:43px;top:0;width:170px;max-width:calc(100vw - 52px);background:#101b24fa;border:1px solid #647e92;border-radius:11px 0 0 11px;box-shadow:-5px 8px 24px #0005;padding:12px 9px;color:#f1f6fb}
+.side-route[hidden]{display:none}
+.route-kicker{font-size:9px;color:#9fbdcf;font-weight:750;letter-spacing:.12em;margin:0 0 8px 6px}
+.side-route ol{list-style:none;padding:0;margin:0;display:grid;position:relative}
+.side-route ol::before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:#536879}
+.side-route li{position:relative;min-width:0}
+.side-route li button{display:grid;grid-template-columns:10px 1fr;gap:10px;align-items:center;text-align:left;width:100%;min-height:36px;padding:5px 10px;font-size:12px;border-radius:5px;font-weight:650}
+.side-route li button:hover,.side-route li button.route-current{background:#25465d;color:#fff}
+.side-route li i{height:8px;width:8px;border:1px solid #8099a9;border-radius:50%;background:#172934;position:relative}
+.side-route li button.route-passed i{background:#83c7ff;border-color:#83c7ff}
+.side-route li button.route-current i{background:#fff;border-color:#83c7ff;box-shadow:0 0 7px #83c7ff}
+.side-route p{font-size:10px;color:#b7d1e3;margin:10px 6px 0;border-top:1px solid #536879;padding-top:8px}
+.footer-media-credits{font-size:10px;opacity:.75;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:850px){.drive-side{width:40px;gap:2px}.side-toggle,.side-mute,.drive-side .side-gas{width:38px;min-width:38px}.side-route{right:39px}.side-toggle{min-height:44px}.side-mute{min-height:44px}.drive-side .side-gas{min-height:61px}.drive-side .side-map{gap:6px}#top>.drive-section-photo.section,#top>.drive-section-photo.contact-section{padding-right:51px}.drive-photo{object-position:center 36%}.side-label{max-height:76px}}
+@media(max-height:530px){.drive-side{top:calc(50% + 27px);gap:1px}.side-map{gap:3px}.side-label{display:none}.side-route{max-height:calc(100dvh - 95px);overflow-y:auto}.side-route li button{min-height:31px}}
+@media(prefers-reduced-motion:reduce){.drive-side,.drive-side *{transition:none!important}}

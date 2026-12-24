@@ -90,30 +90,6 @@ function documentId(item: { documentId?: string; id?: number }) {
   return item.documentId ?? String(item.id ?? "");
 }
 
-function SocialIcon({ platform }: { platform: "instagram" | "telegram" | "youtube" }) {
-  if (platform === "instagram") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="18" cy="6" r="1.25" fill="currentColor" />
-      </svg>
-    );
-  }
-  if (platform === "telegram") {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m21 3-3.2 18-6.1-5.2-3.3 3.1.6-5.5L19 5.2 7.3 13.1l-5.1-1.8L21 3Z" fill="currentColor" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23.5 12a31 31 0 0 0-.5-4.8ZM9.7 15.3V8.7l5.8 3.3-5.8 3.3Z" fill="currentColor" />
-    </svg>
-  );
-}
-
 function CarPlaceholder() {
   return (
     <svg className="vehicle-render" viewBox="0 0 300 120" role="img" aria-label="Avtomobil rasmi yuklanmagan">
@@ -263,7 +239,6 @@ export default function HomeClient({
   const [videoOrientations, setVideoOrientations] = useState<Record<string, "short" | "long">>({});
   const [cartHydrated, setCartHydrated] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [socialsOpen, setSocialsOpen] = useState(false);
   const [activeStory, setActiveStory] = useState<string | null>(null);
   const [dailyVisitors, setDailyVisitors] = useState(0);
   const [pageViews, setPageViews] = useState(0);
@@ -369,9 +344,8 @@ export default function HomeClient({
   const firstVideoSrc = firstVideo && safeVideoUrl(mediaUrl(firstVideo.video) ?? firstVideo.videoUrl);
   const videoStoryImage = mediaUrl(firstVideo?.thumbnail) ?? (firstVideoSrc ? youtubeThumbnail(firstVideoSrc) : undefined);
 
-  // Actual restored portfolio assets only; decorative below-fold images load lazily.
-  const bgPhoto=(pattern:RegExp, fallback:number)=>mediaPreviewUrl(allProjects.find(project=>pattern.test(project.title)&&mediaUrl(project.afterImage))?.afterImage??allProjects[fallback]?.afterImage,["large","medium"]);
-  const doorBackground=bgPhoto(/eshik/i,0),seatBackground=bgPhoto(/o‘rindiq|chexol/i,3),floorBackground=bgPhoto(/poli/i,1),detailBackground=bgPhoto(/qizil|kontur/i,5),creamBackground=bgPhoto(/jigarrang|qizg‘ish/i,6),dashboardBackground=mediaPreviewUrl(displayVideos.find(video=>/old panel|tarpeda|panel/i.test(video.title))?.thumbnail,["large","medium"])??bgPhoto(/panel/i,4);
+  // Licensed luxury-car interior photos are decorative; actual portfolio assets stay in their cards.
+  const doorBackground="/drive/g-class-cockpit.webp", seatBackground="/drive/g-class-leather.webp", floorBackground="/drive/bmw-cockpit.webp", detailBackground="/drive/g-class-cockpit.webp", creamBackground="/drive/g-class-leather.webp", dashboardBackground="/drive/bmw-cockpit.webp";
   const firstArticleUrl = firstArticle
     ? `/maqola/${encodeURIComponent(firstArticle.slug ?? documentId(firstArticle))}`
     : "/#maqola";
@@ -502,15 +476,6 @@ export default function HomeClient({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [galleryProjectId, galleryIndex, allProjects, projectFilter, comparisonModalId, videoModalId, marketModalId, cartOpen, activeStory]);
-
-  useEffect(() => {
-    if (!socialsOpen) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setSocialsOpen(false);
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [socialsOpen]);
 
   function moveGallery(offset: number) {
     if (!filteredProjects.length || galleryIndex < 0) return;
@@ -686,7 +651,7 @@ export default function HomeClient({
           ))}
         </nav>
 
-        <DriveExperience photo="/drive/bmw-m5.webp" photoAlt="BMW M5 F90 — namoyish surati, ustaxona buyurtmasi emas" blocked={Boolean(galleryProjectId || comparisonModalId || videoModalId || marketModalId || cartOpen || activeStory)} />
+        <DriveExperience photo="/drive/bmw-cockpit.webp" photoAlt="BMW M5 F90 saloni — namoyish surati, ustaxona buyurtmasi emas" blocked={Boolean(galleryProjectId || comparisonModalId || videoModalId || marketModalId || cartOpen || activeStory)} />
 
         <section id="narx" className="section section-white drive-section-photo">
           {doorBackground && <Image className="section-backdrop" src={doorBackground} alt="" aria-hidden="true" width={1200} height={800} loading="lazy" unoptimized />}
@@ -1023,6 +988,7 @@ export default function HomeClient({
           <span><strong>{hostHits}</strong> Xost hitlari</span>
         </div>
         <a href="tel:+998958049669">+998 95 804-96-69</a>
+        <a className="footer-media-credits" href="/drive/credits.html">Foto va ovoz litsenziyalari</a>
       </footer>
 
       {activeStoryDetails && (
@@ -1250,39 +1216,6 @@ export default function HomeClient({
           Savat <span>{cart.reduce((sum, line) => sum + line.quantity, 0)}</span>
         </button>
       )}
-
-      <div className={`social-bird${socialsOpen ? " social-bird-open" : ""}`}>
-        {socialsOpen && (
-          <div className="social-bird-links" role="group" aria-label="Ijtimoiy tarmoqlar">
-            <a href="https://instagram.com/avtochexol.uz" target="_blank" rel="noreferrer" aria-label="Instagram">
-              <SocialIcon platform="instagram" />
-              <span>Instagram</span>
-            </a>
-            <a href="https://t.me/avtochexoluz2" target="_blank" rel="noreferrer" aria-label="Telegram">
-              <SocialIcon platform="telegram" />
-              <span>Telegram</span>
-            </a>
-            <a href="https://youtube.com/@avtochexoluz" target="_blank" rel="noreferrer" aria-label="YouTube">
-              <SocialIcon platform="youtube" />
-              <span>YouTube</span>
-            </a>
-          </div>
-        )}
-        <button
-          type="button"
-          className="social-bird-toggle"
-          aria-label={socialsOpen ? "Ijtimoiy tarmoqlarni yopish" : "Ijtimoiy tarmoqlarni ochish"}
-          aria-expanded={socialsOpen}
-          aria-haspopup="true"
-          onClick={() => setSocialsOpen((open) => !open)}
-        >
-          <svg viewBox="0 0 48 48" aria-hidden="true">
-            <circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" strokeWidth="4" />
-            <circle cx="24" cy="24" r="5" fill="currentColor" />
-            <path d="M6.5 20.5 19 23m22.5-2.5L29 23m-5 6v13m-13-25a13 13 0 0 1 26 0" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.5" />
-          </svg>
-        </button>
-      </div>
 
       {cartOpen && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
